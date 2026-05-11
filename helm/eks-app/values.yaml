@@ -1,0 +1,84 @@
+# ──────────────────────────────────────────────
+# Global
+# ──────────────────────────────────────────────
+namespace: eks-app
+
+# ──────────────────────────────────────────────
+# Frontend (React / nginx)
+# ──────────────────────────────────────────────
+frontend:
+  image:
+    repository: 439475769439.dkr.ecr.ap-south-1.amazonaws.com/eks-todo-frontend:latest
+    tag: latest
+    pullPolicy: Always
+  replicaCount: 2
+  port: 80
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+# ──────────────────────────────────────────────
+# Backend (Flask / gunicorn)
+# ──────────────────────────────────────────────
+backend:
+  image:
+    repository: 439475769439.dkr.ecr.ap-south-1.amazonaws.com/eks-todo-backend:latest
+    tag: latest
+    pullPolicy: Always
+  replicaCount: 2
+  port: 5000
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  env:
+    DB_NAME: tododb
+
+# ──────────────────────────────────────────────
+# Secrets (AWS Secrets Manager via CSI driver)
+# ──────────────────────────────────────────────
+secrets:
+  # ARN or name of secret in AWS Secrets Manager
+  awsSecretName: eks-app/db-credentials
+  awsRegion: ap-south-1
+  # IRSA role ARN that has access to the secret
+  serviceAccountRoleArn: arn:aws:iam::439475769439:role/eks-app-secrets-role
+
+# ──────────────────────────────────────────────
+# Ingress (AWS ALB)
+# ──────────────────────────────────────────────
+ingress:
+  enabled: true
+  # Public ALB
+  scheme: internet-facing
+  # ACM cert ARN (optional - for HTTPS)
+  certificateArn: ""
+  # Your domain (optional)
+  host: ""
+
+# ──────────────────────────────────────────────
+# HPA
+# ──────────────────────────────────────────────
+hpa:
+  frontend:
+    minReplicas: 2
+    maxReplicas: 4
+    cpuUtilization: 50
+  backend:
+    minReplicas: 2
+    maxReplicas: 4
+    cpuUtilization: 50
+
+# ──────────────────────────────────────────────
+# RDS (values injected via Secrets Manager)
+# ──────────────────────────────────────────────
+rds:
+  # host is read from secret; set here only for non-secret envs
+  host: ""

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: eks-app
+description: EKS Practice App - React + Python + MySQL/RDS
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

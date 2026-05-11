@@ -1,0 +1,33 @@
+# CloudWatch Container Insights — deploy via quick-start or this manifest
+# Prereq: attach CloudWatchAgentServerPolicy to the node IAM role
+# OR use IRSA for the cloudwatch-agent service account.
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: amazon-cloudwatch
+  labels:
+    name: amazon-cloudwatch
+---
+# ConfigMap telling CW agent what to collect
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cwagentconfig
+  namespace: amazon-cloudwatch
+data:
+  cwagentconfig.json: |
+    {
+      "logs": {
+        "metrics_collected": {
+          "kubernetes": {
+            "cluster_name": "${CLUSTER_NAME}",
+            "metrics_collection_interval": 60
+          }
+        },
+        "force_flush_interval": 5
+      }
+    }
+---
+# Use AWS quick-start for the full DaemonSet:
+# kubectl apply -f https://raw.githubusercontent.com/aws-samples/amazon-cloudwatch-container-insights/latest/k8s-deployment-manifest-templates/deployment-mode/daemonset/container-insights-monitoring/quickstart/cwagent-fluentd-quickstart.yaml
