@@ -8,7 +8,7 @@ namespace: eks-app
 # ──────────────────────────────────────────────
 frontend:
   image:
-    repository: 439475769439.dkr.ecr.ap-south-1.amazonaws.com/eks-todo-frontend:latest
+    repository: 439475769439.dkr.ecr.ap-south-1.amazonaws.com/eks-todo-frontend
     tag: latest
     pullPolicy: Always
   replicaCount: 2
@@ -26,7 +26,7 @@ frontend:
 # ──────────────────────────────────────────────
 backend:
   image:
-    repository: 439475769439.dkr.ecr.ap-south-1.amazonaws.com/eks-todo-backend:latest
+    repository: 439475769439.dkr.ecr.ap-south-1.amazonaws.com/eks-todo-backend
     tag: latest
     pullPolicy: Always
   replicaCount: 2

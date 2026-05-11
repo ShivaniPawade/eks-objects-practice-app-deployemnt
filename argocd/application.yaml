@@ -1,40 +1,46 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
+
 metadata:
   name: eks-todo-app
-  namespace: argocd          # ArgoCD lives in its own namespace
+  namespace: argocd
   finalizers:
-    - resources-finalizer.argocd.argoproj.io   # cascade-delete on app removal
+    - resources-finalizer.argocd.argoproj.io
+
 spec:
   project: default
 
   source:
-    # ── Point to YOUR Git repo ──────────────────────────────────────────
-    repoURL: https://github.com/<YOUR_ORG>/<YOUR_REPO>.git
+    repoURL: https://github.com/ShivaniPawade/eks-objects-practice-app-deployemnt.git
     targetRevision: main
-    path: helm/eks-app        # folder containing Chart.yaml
+    path: helm/eks-app
+
     helm:
       valueFiles:
         - values.yaml
-      # Override specific values at deploy time (optional)
-      set:
+
+      parameters:
         - name: frontend.image.tag
           value: "latest"
+
         - name: backend.image.tag
           value: "latest"
 
   destination:
-    server: https://kubernetes.default.svc   # in-cluster
+    server: https://kubernetes.default.svc
     namespace: eks-app
 
   syncPolicy:
     automated:
-      prune: true             # remove resources deleted from Git
-      selfHeal: true          # revert manual kubectl changes
+      prune: true
+      selfHeal: true
+
     syncOptions:
-      - CreateNamespace=true  # create eks-app ns if missing
+      - CreateNamespace=true
+
     retry:
       limit: 5
+
       backoff:
         duration: 5s
         factor: 2
